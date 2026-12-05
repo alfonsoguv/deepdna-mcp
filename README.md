@@ -24,7 +24,7 @@ All five tools are read-only.
 
 Two prompts, `medication_review` and `explain_variant`, package the common questions for clients that show MCP prompts.
 
-Coverage today is 17 genes: CYP2C19, CYP2C9, CYP2D6, CYP3A5, CYP4F2, DPYD, TPMT, NUDT15, SLCO1B1, VKORC1, UGT1A1, G6PD, MTHFR, COMT, HFE, APOE and BRCA1, with 84 curated drug–gene pairs across 16 of them: 73 rest on a CPIC or DPWG guideline, the others on a drug label or the primary literature; the `basis` field in `check_medications` says which (`guideline` is "drug label" when the record rests on an FDA label, and null when it rests on the primary literature). It is a small, reviewed set, not a mirror of PharmGKB/ClinPGx. Every record lists its sources. The `level` field in `lookup_drug_gene` is CPIC's level for the gene–drug pair, copied from the CPIC database: 76 pairs have one (5 marked provisional) and the other 8 are `null`; the [API docs](https://deepdna.ai/docs/#pgx) explain the scale.
+Coverage today is 28 genes. Pharmacogenes: CYP2C19, CYP2C9, CYP2D6, CYP3A5, CYP4F2, DPYD, TPMT, NUDT15, SLCO1B1, VKORC1, UGT1A1 and G6PD. Disease risk: HFE, APOE, BRCA1, F5, LPA and SERPINA1. Nutrigenomics: MTHFR, COMT, CYP1A2, ADH1B, LCT and GC. Traits: ABCC11, ACTN3, HERC2 and CCL2. There are 84 curated drug–gene pairs across 16 of them: 73 rest on a CPIC or DPWG guideline, the others on a drug label or the primary literature; the `basis` field in `check_medications` says which (`guideline` is "drug label" when the record rests on an FDA label, and null when it rests on the primary literature). It is a small, reviewed set, not a mirror of PharmGKB/ClinPGx. Every record lists its sources. The `level` field in `lookup_drug_gene` is CPIC's level for the gene–drug pair, copied from the CPIC database: 76 pairs have one (5 marked provisional) and the other 8 are `null`; the [API docs](https://deepdna.ai/docs/#pgx) explain the scale.
 
 ## Connect
 
@@ -85,7 +85,7 @@ The remote server takes no genotype: its tools have no field for one. For a raw 
 **Claude Code** (needs [uv](https://docs.astral.sh/uv/); the package is on [PyPI](https://pypi.org/project/deepdna-mcp/)):
 
 ```bash
-claude mcp add deepdna-local -- uvx deepdna-mcp@0.1.4
+claude mcp add deepdna-local -- uvx deepdna-mcp@0.1.5
 ```
 
 The [`plugin/`](plugin/) folder packages the same command as a Claude plugin, for Claude Code and for Cowork sessions on the user's computer.
@@ -95,7 +95,7 @@ Clients that use an `mcpServers` file (if the client cannot find `uvx`, put its 
 ```json
 {
   "mcpServers": {
-    "deepdna-local": { "command": "uvx", "args": ["deepdna-mcp@0.1.4"] }
+    "deepdna-local": { "command": "uvx", "args": ["deepdna-mcp@0.1.5"] }
   }
 }
 ```
@@ -107,7 +107,7 @@ Clients that use an `mcpServers` file (if the client cannot find `uvx`, put its 
 
 - Each position gets one of four states: `read`, `no_call`, `not_in_file`, or `unexpected_letters` (letters that fit neither the record nor its complement). A missing or unreadable position is unknown, never normal.
 - For positions the record marks as `countable` (no phasing or other variants are needed to read them), it gives how many copies of the variant allele the file shows, with the record's text and sources.
-- `genes` limits the answer to what the user asked about. APOE, BRCA1 and HFE are disease-risk genes: they are read only when named in `genes`, so the user chooses what to learn.
+- `genes` limits the answer to what the user asked about. Disease-risk genes (APOE, BRCA1, HFE, F5, LPA, SERPINA1, and any gene the catalog marks as disease risk) are read only when named in `genes`, so the user chooses what to learn.
 - `sex` is needed only for some chromosome X positions (G6PD).
 - It checks the file's strand first: at least three positions that are not A/T or C/G must agree, and none disagree. A/T and C/G positions, whose two letters look the same on either strand, are counted only on a confirmed strand.
 

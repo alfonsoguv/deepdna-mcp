@@ -41,10 +41,19 @@ def _client() -> httpx.Client:
 
 
 @lru_cache(maxsize=1)
+def _gene_list() -> list[dict[str, Any]]:
+    with _client() as client:
+        return _get(client, "/genes").get("genes", [])
+
+
 def curated_genes() -> list[str]:
     """The gene symbols DeepDNA curates. Fetched once per session."""
-    with _client() as client:
-        return [g["symbol"] for g in _get(client, "/genes").get("genes", [])]
+    return [g["symbol"] for g in _gene_list()]
+
+
+def disease_risk_genes() -> set[str]:
+    """The genes the API marks as disease risk: read only when the user names them."""
+    return {g["symbol"].upper() for g in _gene_list() if g.get("category") == "disease_risk"}
 
 
 @lru_cache(maxsize=1)

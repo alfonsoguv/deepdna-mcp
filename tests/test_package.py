@@ -45,6 +45,7 @@ def by_rsid(result):
 def offline(monkeypatch):
     monkeypatch.setattr(server, "curated_variants", lambda: (FIXTURE, "Educational information only."))
     monkeypatch.setattr(server, "curated_genes", lambda: sorted({v["gene"] for v in FIXTURE}))
+    monkeypatch.setattr(server, "disease_risk_genes", lambda: {"APOE", "BRCA1", "HFE"})
 
 
 def test_23andme_plus_strand_counts_only_what_a_position_can_say(tmp_path):
@@ -71,6 +72,21 @@ def test_23andme_plus_strand_counts_only_what_a_position_can_say(tmp_path):
     ours = " ".join([res["note"], res["privacy"]] + [p["note"] for p in res["positions"] if p.get("note")]).lower()
     for word in ("poor metabolizer", "intermediate metabolizer", "rapid metabolizer", "you are", "your phenotype", "normal function"):
         assert word not in ours
+
+
+def test_a_gene_the_api_marks_disease_risk_is_read_only_when_named(tmp_path, monkeypatch):
+    # #724: F5 joins the catalog as disease_risk. It must not be read unasked, like APOE, BRCA1 and HFE.
+    f5 = {**next(v for v in FIXTURE if v["rsid"] == "rs4244285"), "rsid": "rs6025", "gene": "F5"}
+    f5["reading"] = {**f5["reading"], "chromosome": "1", "position": 169519049, "reference_allele": "T",
+                     "variant_allele": "C", "countable": False}
+    monkeypatch.setattr(server, "curated_variants", lambda: (FIXTURE + [f5], "Educational information only."))
+    monkeypatch.setattr(server, "disease_risk_genes", lambda: {"APOE", "BRCA1", "HFE", "F5"})
+    rows = ROWS_PLUS + [("rs6025", "1", "169519049", "CT")]
+    res = server.read_dna_file(str(write_23andme(tmp_path, rows)))
+    assert "F5" not in {p["gene"] for p in res["positions"]}
+    assert res["not_read"]["genes"] == ["APOE", "BRCA1", "F5", "HFE"]
+    named = by_rsid(server.read_dna_file(str(write_23andme(tmp_path, rows)), genes=["F5"]))
+    assert named["rs6025"]["state"] == "read" and named["rs6025"]["counted"] is False
 
 
 def test_genes_filter_and_unknown_gene(tmp_path):

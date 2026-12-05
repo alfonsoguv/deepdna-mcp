@@ -10,11 +10,12 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from . import __version__
-from .knowledge import KnowledgeUnavailable, curated_genes, curated_variants, drug_gene
+from .knowledge import KnowledgeUnavailable, curated_genes, curated_variants, disease_risk_genes, drug_gene
 from .rawfile import UnsupportedFile, read_raw_file
 from .reading import POSITION_NOTE, file_orientation, read_position
 
-# Disease-risk genes, not pharmacogenes: read only when the user names them (the right not to know).
+# Disease-risk genes, not pharmacogenes: read only when the user names them (the right not to know). These three always;
+# since 0.1.5 also every gene the API marks as disease_risk, so a gene added to the catalog is never read unasked (#724).
 ONLY_WHEN_NAMED = {"APOE", "BRCA1", "HFE"}
 
 INSTRUCTIONS = (
@@ -55,16 +56,17 @@ def read_dna_file(
     computer and report, for each curated variant, one of four states: read, no_call, not_in_file, or unexpected_letters
     (the file's letters fit neither the record nor its complement). For positions the record marks as countable it gives
     how many copies of the variant allele the file shows, with the record's text and sources. Pass `genes` for what the
-    user asked about (for example ["CYP2C19"] before discussing clopidogrel). APOE, BRCA1 and HFE are disease-risk
-    genes: they are read only when named in `genes`, so do not offer or report them unless the user asks for them by
-    name. A count at one position is not a metabolizer status, diplotype, diagnosis or dose: say so, and refer anything
+    user asked about (for example ["CYP2C19"] before discussing clopidogrel). Disease-risk genes (APOE, BRCA1, HFE,
+    F5, LPA, SERPINA1 and any other the catalog marks as disease risk) are read only when named in `genes`, so do not
+    offer or report them unless the user asks for them by name. A count at one position is not a metabolizer status, diplotype, diagnosis or dose: say so, and refer anything
     that could matter for health to a clinician and a validated test."""
     try:
         variants, disclaimer = curated_variants()
+        only_when_named = ONLY_WHEN_NAMED | disease_risk_genes()
     except KnowledgeUnavailable as e:
         raise ToolError(f"The file was not read. {e}") from e
     asked = {g.strip().upper() for g in genes or []}
-    pool = [v for v in variants if v["gene"].upper() not in ONLY_WHEN_NAMED or v["gene"].upper() in asked]
+    pool = [v for v in variants if v["gene"].upper() not in only_when_named or v["gene"].upper() in asked]
     selected = [v for v in pool if v["gene"].upper() in asked] if asked else pool
     unknown = sorted(asked - {v["gene"].upper() for v in variants})
     try:
@@ -90,7 +92,7 @@ def read_dna_file(
         "source": SOURCE,
         "disclaimer": disclaimer,
     }
-    not_read = sorted(ONLY_WHEN_NAMED - asked)
+    not_read = sorted(only_when_named - asked)
     if not_read:
         result["not_read"] = {"genes": not_read, "why": "Disease-risk genes are read only when the user names them. "
                               "Do not mention them unless the user asks about them."}
