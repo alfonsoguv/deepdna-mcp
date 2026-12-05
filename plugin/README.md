@@ -20,7 +20,7 @@ Ask Claude, for example: *"My 23andMe file is at /Users/me/Downloads/genome.txt.
 | `lookup_drug_gene` | Guidance for a gene, optionally for one drug, from DeepDNA's public API, with sources |
 
 - Each position is `read`, `no_call`, `not_in_file` or `unexpected_letters`. A missing or unreadable position is unknown, never normal.
-- Disease-risk genes (APOE, BRCA1, HFE, F5, LPA, SERPINA1, and any gene the catalog marks as disease risk) are read only when you name them, so you choose what to learn.
+- Disease-risk genes (APOE, BRCA1, HFE, F5, LPA, SERPINA1, ADH1B, and any gene the catalog marks as disease risk) are read only when you name them, so you choose what to learn.
 - The file's strand is checked before any A/T or C/G position is counted.
 - VCF files are not supported.
 

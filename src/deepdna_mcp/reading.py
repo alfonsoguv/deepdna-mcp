@@ -70,7 +70,8 @@ def read_position(v: dict[str, Any], call: Call | None, strand: str, sex: str | 
     bases = _single_bases(r)
     if not r.get("countable") or not bases:
         return done(counted=False, note="Not counted: the record marks this position as not countable from one chip call, "
-                    "for example because it is read as part of a haplotype or the gene has copy-number changes (see record_alleles).")
+                    "and record_alleles says why: for example a haplotype, copy-number changes, or a GRCh37 reference base that is "
+                    "itself the variant the record describes.")
     if not set(letters) <= set("ACGT"):
         return done(counted=False, note="Not counted: the file reports an insertion or deletion here, not single bases.")
     ref, var = bases

@@ -57,7 +57,7 @@ def read_dna_file(
     (the file's letters fit neither the record nor its complement). For positions the record marks as countable it gives
     how many copies of the variant allele the file shows, with the record's text and sources. Pass `genes` for what the
     user asked about (for example ["CYP2C19"] before discussing clopidogrel). Disease-risk genes (APOE, BRCA1, HFE,
-    F5, LPA, SERPINA1 and any other the catalog marks as disease risk) are read only when named in `genes`, so do not
+    F5, LPA, SERPINA1, ADH1B and any other the catalog marks as disease risk) are read only when named in `genes`, so do not
     offer or report them unless the user asks for them by name. A count at one position is not a metabolizer status, diplotype, diagnosis or dose: say so, and refer anything
     that could matter for health to a clinician and a validated test."""
     try:
